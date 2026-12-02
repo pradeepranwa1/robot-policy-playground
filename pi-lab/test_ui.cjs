@@ -1,0 +1,28 @@
+// State/command tests with a tiny DOM stub; no browser automation or network.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const elements = new Map();
+const element = id => { if (!elements.has(id)) elements.set(id, { value:'', textContent:'', style:{}, dataset:{}, classList:{toggle(){}}, append(){}, prepend(){}, scrollIntoView(){} }); return elements.get(id); };
+const context = vm.createContext({document:{getElementById:element, createElement:()=>element(Symbol()), createTextNode:x=>x}, fetch:()=>new Promise(()=>{}), setInterval(){}, Date, Set, Math, Number, String, JSON});
+const source=fs.readFileSync(__dirname+'/index.html','utf8').split('<script>')[1].split('</script>')[0];
+vm.runInContext(source,context);
+vm.runInContext("scenes=[{id:'bowl',label:'Bowl table',prompt:'move bowl'},{id:'milk',label:'Milk table',prompt:'move milk'}]; $('scene').value='bowl'; $('initial').value='0'; apply({active:true,session_ready:true,world_loaded:false,phase:'ready'});",context);
+assert.equal(element('run').disabled,true);
+assert.equal(element('resetScene').disabled,false);
+vm.runInContext("apply({type:'scene_loaded',world_loaded:true,world_id:'world-one',scene:'bowl',initial_state:0,phase:'ready'});",context);
+assert.equal(element('run').disabled,false);
+assert.equal(element('resetScene').textContent,'Reset scene');
+vm.runInContext("$('scene').value='milk'; $('scene').onchange();",context);
+assert.equal(element('resetScene').textContent,'Load scene');
+assert.match(element('worldStatus').textContent,/Bowl table/);
+vm.runInContext("apply({attempt_active:true,session_ready:false,phase:'running'});",context);
+assert.equal(element('resetScene').disabled,true);
+assert.equal(element('endAttempt').disabled,false);
+vm.runInContext("apply({benchmark_success:true});",context);
+assert.equal(element('endAttempt').disabled,false);
+assert.match(element('benchmarkStatus').textContent,/informational only/);
+vm.runInContext("apply({active:false,attempt_active:false,world_loaded:false,session_ready:false,phase:'idle'});",context);
+assert.equal(element('run').disabled,true);
+assert.equal(element('startSession').disabled,false);
+console.log('UI state checks passed: explicit reset, continuous controls, informational benchmark goal.');

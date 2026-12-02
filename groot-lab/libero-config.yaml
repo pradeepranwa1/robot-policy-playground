@@ -1,0 +1,5 @@
+benchmark_root: /opt/groot/external_dependencies/LIBERO/libero/libero
+bddl_files: /opt/groot/external_dependencies/LIBERO/libero/libero/bddl_files
+init_states: /opt/groot/external_dependencies/LIBERO/libero/libero/init_files
+datasets: /opt/groot/external_dependencies/LIBERO/libero/datasets
+assets: /opt/groot/external_dependencies/LIBERO/libero/libero/assets

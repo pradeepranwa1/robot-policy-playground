@@ -1,0 +1,7 @@
+# Browser servers, Modal orchestration, and local no-GPU tests only.
+# Cloud image definitions install their own model/simulator environments.
+modal==1.6.3
+numpy==1.26.4
+pillow>=11,<13
+imageio>=2.37,<3
+imageio-ffmpeg>=0.6,<1

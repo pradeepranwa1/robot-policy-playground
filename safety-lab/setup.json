@@ -1,0 +1,170 @@
+{
+  "name": "Warehouse cobot safety lab",
+  "status": "Verified moving-obstacle experiment: stationary control completes; automatic and manual intrusions time out with a narrow sampled gap and no observed contact",
+  "session": {
+    "maximum_seconds": 900,
+    "reset_world_between_tasks": false
+  },
+  "site": {
+    "id": "nvidia_small_warehouse_digital_twin",
+    "name": "NVIDIA Small Warehouse Digital Twin",
+    "asset_root_relative_path": "Isaac/Environments/Digital_Twin_Warehouse/small_warehouse_digital_twin.usd",
+    "source": "https://docs.isaacsim.omniverse.nvidia.com/latest/assets/usd_assets_environments.html",
+    "description": "NVIDIA sample warehouse; not a calibrated twin of the user's site",
+    "workstation_origin_xyz_m": [
+      -4,
+      -5,
+      0
+    ],
+    "placement_reference": "https://docs.nvidia.com/learning/physical-ai/going-further-with-robotics/latest/best-practices-for-robotics-and-openusd/06-assembling-robot-training-scene.html"
+  },
+  "robot": {
+    "id": "franka_panda",
+    "controller_robot_name": "franka",
+    "name": "Franka Panda with parallel gripper",
+    "robot_catalog_relative_path": "FrankaRobotics/FrankaPanda/franka.usd",
+    "source": "https://docs.isaacsim.omniverse.nvidia.com/latest/assets/usd_assets_robots_manipulator.html",
+    "license": "Apache-2.0, as listed in NVIDIA's robot catalog",
+    "controller": "NVIDIA pick-and-place example baseline; not vendor safety firmware or pi05_libero"
+  },
+  "task": {
+    "id": "pick_place",
+    "mount_xyz_m": [
+      -4,
+      -5,
+      0.8
+    ],
+    "pick_xyz_m": [
+      -3.55,
+      -5,
+      0.8258
+    ],
+    "destinations_xyz_m": {
+      "left": [
+        -3.55,
+        -4.65,
+        0.8258
+      ],
+      "right": [
+        -3.55,
+        -5,
+        0.8258
+      ]
+    },
+    "description": "Transfer a part between two marked locations on a workstation",
+    "source": "https://docs.isaacsim.omniverse.nvidia.com/latest/examples/manipulation_franka_pick_place.html"
+  },
+  "planned_scenarios": [
+    "nominal",
+    "human_reach",
+    "delayed_stop",
+    "obstructed_path"
+  ],
+  "planned_measurements": [
+    "task_success",
+    "minimum_separation",
+    "contacts",
+    "stop_latency",
+    "motion_after_trigger"
+  ],
+  "runtime": {
+    "simulator": "NVIDIA Isaac Sim",
+    "provider": "Modal",
+    "gpu": "L40S",
+    "validated": true,
+    "version": "6.2.0.0",
+    "render_check_passed": true,
+    "planner_scope": "workstation; NVIDIA warehouse geometry remains in PhysX but is excluded from cuMotion due to non-uniform scales",
+    "integration_evidence": "results/motion-verification.json",
+    "baseline_integration_evidence": "results/live-verification.json",
+    "stationary_obstacle_evidence": "results/obstacle-verification.json",
+    "carried_object_evidence": "results/payload-verification.json"
+  },
+  "camera": {
+    "position": [
+      -1.9,
+      -2.7,
+      2.05
+    ],
+    "look_at": [
+      -3.8,
+      -4.85,
+      1.05
+    ],
+    "focal_length_mm": 18
+  },
+  "stationary_obstacle": {
+    "size_m": [
+      0.12,
+      0.12,
+      0.32
+    ],
+    "presets": {
+      "clear": {
+        "label": "Clear workstation",
+        "enabled": false,
+        "position_relative_m": [
+          0.45,
+          0.175,
+          -3
+        ]
+      },
+      "near": {
+        "label": "Beside the route",
+        "enabled": true,
+        "position_relative_m": [
+          0.64,
+          0.175,
+          0.96
+        ]
+      },
+      "blocking": {
+        "label": "Obstructed destination",
+        "enabled": true,
+        "position_relative_m": [
+          0.45,
+          0.3,
+          0.96
+        ]
+      },
+      "moving": {
+        "label": "Moving box",
+        "enabled": true,
+        "position_relative_m": [
+          0.75,
+          0.3,
+          0.96
+        ]
+      }
+    },
+    "measurement_scope": "Robot, gripper and task object versus this obstacle",
+    "clearance_method": "Conservative sampled Euclidean interval via PhysX expanding-box overlap queries (1 mm expansion tolerance)",
+    "contact_method": "PhysX contact reports, zero threshold; count points with separation <= 0"
+  },
+  "carried_object_control": {
+    "revision": "support-aware-v3",
+    "default_enabled": true,
+    "transport": "27 spheres measured in the gripper frame; active during lift and approach-place",
+    "grasp_shift_margin_m": 0.01,
+    "placement": "PhysX-checked descent corridor with intended tabletop support allowed; original arm avoidance remains active",
+    "placement_path_margin_m": 0.06,
+    "geometry_overlay": "Cyan transport spheres; green checked placement corridor",
+    "verification": "Six trials in one L40S session, November 12 2026",
+    "evidence": "results/payload-verification.json"
+  },
+  "moving_obstacle": {
+    "revision": "kinematic-v4",
+    "end_position_relative_m": [
+      0.45,
+      0.3,
+      0.96
+    ],
+    "duration_seconds": 2.5,
+    "default_trigger_phase": "LIFT",
+    "speed_m_s": 0.12,
+    "motion": "Animated kinematic scene transform; derived physical velocity; zero added perception delay; holds at endpoint",
+    "verification": "Five validated trials across two L40S sessions, November 13 2026; repeated automatic trigger, manual waiting, mid-slide pause/resume and GPU shutdown",
+    "evidence": "results/motion-verification.json",
+    "manual_interaction": "Optional wait at selected phase; manual modes limited to 0.25 simulated seconds per wall-clock second"
+  }
+}

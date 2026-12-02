@@ -1,0 +1,5 @@
+benchmark_root: /opt/openpi/third_party/libero/libero/libero
+bddl_files: /opt/openpi/third_party/libero/libero/libero/bddl_files
+init_states: /opt/openpi/third_party/libero/libero/libero/init_files
+datasets: /opt/openpi/third_party/libero/libero/datasets
+assets: /opt/openpi/third_party/libero/libero/libero/assets

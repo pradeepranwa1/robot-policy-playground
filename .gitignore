@@ -1,0 +1,44 @@
+# Local credentials and account configuration
+.env
+.env.*
+!.env.example
+.modal.toml
+.modal/
+.aws/
+.ssh/
+.netrc
+*.pem
+*.key
+credentials*.json
+secrets*.json
+
+# Environments, packages, caches, and editor state
+.venv/
+venv/
+.modal-venv/
+.test-deps/
+.uv-cache/
+.cache/
+.warp_cache/
+__pycache__/
+*.py[cod]
+node_modules/
+.DS_Store
+.idea/
+.vscode/
+
+# Generated recordings, reports, model weights, and simulator assets
+results/
+checkpoints/
+datasets/
+*.log
+*.mp4
+*.mov
+*.pt
+*.pth
+*.safetensors
+*.onnx
+*.usd
+*.usda
+*.usdc
+*.usdz
